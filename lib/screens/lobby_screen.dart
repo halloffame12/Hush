@@ -19,11 +19,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   Future<void> _loadLobbyData() async {
+    // Immediate load - no artificial delay
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 800));
+
+    // In production, this would fetch from socket provider
+    // For now, set default state immediately
     if (mounted) {
       setState(() {
-        _onlineCount = 24;
+        _onlineCount = 0; // Will update when socket connects
         _isLoading = false;
       });
     }
@@ -35,7 +38,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
 
   void _findRandom() {
     setState(() => _isLoading = true);
-    Future.delayed(const Duration(milliseconds: 1200), () {
+
+    // Reduced delay for better UX
+    Future.delayed(const Duration(milliseconds: 300), () {
       if (mounted) {
         setState(() => _isLoading = false);
         _joinRoom('random');

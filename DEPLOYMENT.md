@@ -26,7 +26,7 @@ Render is a cloud platform that hosts web services. For HUSH:
 Once deployed, your backend will be accessible at:
 
 ```
-https://hush-ftq7.onrender.com
+https://your-backend.onrender.com
 ```
 
 This URL replaces `http://localhost:3000` in the Flutter app configuration.
@@ -62,7 +62,7 @@ Configure the service with these settings:
 
 **Name**
 - Enter: `hush-backend` or `hush`
-- This becomes part of your URL: `https://hush-ftq7.onrender.com`
+- This becomes part of your URL: `https://your-backend.onrender.com`
 
 **Region**
 - Select the region closest to your users
@@ -173,7 +173,7 @@ Render automatically makes your backend publicly accessible once deployed.
 ### Finding Your Public URL
 
 1. Open your service in Render dashboard
-2. Look for the URL at the top: `https://hush-ftq7.onrender.com`
+2. Look for the URL at the top: `https://your-backend.onrender.com`
 3. Copy this URL - you will use it in the Flutter app
 
 ### Testing Public Access
@@ -181,7 +181,7 @@ Render automatically makes your backend publicly accessible once deployed.
 Open the URL in a browser:
 
 ```
-https://hush-ftq7.onrender.com/health
+https://your-backend.onrender.com/health
 ```
 
 Expected response:
@@ -234,7 +234,7 @@ class AppConfig {
 **Updated Configuration (Production)**
 ```dart
 class AppConfig {
-  static const String backendUrl = 'https://hush-ftq7.onrender.com';
+  static const String backendUrl = 'https://your-backend.onrender.com';
   // ... other config
 }
 ```
@@ -262,7 +262,7 @@ static String get backendUrl {
   if (kDebugMode) {
     return 'http://localhost:3000';
   } else {
-    return 'https://hush-ftq7.onrender.com';
+    return 'https://your-backend.onrender.com';
   }
 }
 ```
@@ -284,7 +284,7 @@ This works but mixes concerns. Use only if central config is not feasible.
 Check Flutter logs when app starts:
 
 ```
-Socket connected to https://hush-ftq7.onrender.com
+Socket connected to https://your-backend.onrender.com
 ```
 
 If you see connection errors, verify:
@@ -336,7 +336,7 @@ Use this checklist to verify everything works correctly.
 ### Backend Health Check
 
 1. Open browser
-2. Navigate to: `https://hush-ftq7.onrender.com/health`
+2. Navigate to: `https://your-backend.onrender.com/health`
 3. Verify JSON response with `status: "ok"`
 
 If health check fails:
@@ -564,7 +564,7 @@ When all items are checked, HUSH is ready for production use.
 
 **Render Dashboard**: https://dashboard.render.com
 
-**Health Check**: `https://hush-ftq7.onrender.com/health`
+**Health Check**: `https://your-backend.onrender.com/health`
 
 **App Config File**: `lib/config/app_config.dart`
 

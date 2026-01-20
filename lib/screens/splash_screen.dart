@@ -17,7 +17,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateAfterDelay() async {
-    await Future.delayed(const Duration(milliseconds: 1500));
+    // Reduced delay for faster app startup
+    // Navigation happens AFTER first frame is painted
+    await Future.delayed(const Duration(milliseconds: 800));
     if (mounted) {
       context.go(Routes.entry);
     }

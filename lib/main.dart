@@ -10,6 +10,10 @@ import 'package:hush/providers/room_provider.dart';
 import 'package:hush/services/connectivity_service.dart';
 
 void main() {
+  // CRITICAL: Minimal main() - NO blocking operations
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Launch immediately - defer everything else
   runApp(const HushApp());
 }
 
@@ -18,11 +22,24 @@ class HushApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Create providers WITHOUT initialization
+    // Initialization happens AFTER first frame
+    final connectivityService = ConnectivityService();
+    final roomProvider = RoomProvider();
+
+    // Initialize rooms synchronously (safe - just Map operations)
+    roomProvider.initializePublicRooms();
+
+    // Schedule async initialization AFTER first frame
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeServicesAsync(connectivityService);
+    });
+
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => ConnectivityService()),
+        ChangeNotifierProvider.value(value: connectivityService),
         ChangeNotifierProvider(create: (_) => UserSessionProvider()),
-        ChangeNotifierProvider(create: (_) => RoomProvider()),
+        ChangeNotifierProvider.value(value: roomProvider),
         ChangeNotifierProvider(create: (_) => MessageProvider()),
         ChangeNotifierProvider(create: (_) => SocketProvider()),
       ],
@@ -33,5 +50,24 @@ class HushApp extends StatelessWidget {
         debugShowCheckedModeBanner: AppConfig.enableDebugBanner,
       ),
     );
+  }
+
+  /// Initialize services AFTER UI is rendered
+  /// This prevents ANR on app startup
+  void _initializeServicesAsync(ConnectivityService connectivityService) {
+    // Use Future.microtask to run after current event loop
+    Future.microtask(() async {
+      try {
+        // Initialize with timeout to prevent hanging
+        await connectivityService.initialize().timeout(
+          const Duration(seconds: 5),
+          onTimeout: () {
+            debugPrint('Connectivity initialization timeout - continuing anyway');
+          },
+        );
+      } catch (e) {
+        debugPrint('Connectivity initialization failed: $e - app continues');
+      }
+    });
   }
 }

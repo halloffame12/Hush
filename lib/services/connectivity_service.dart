@@ -16,24 +16,41 @@ class ConnectivityService extends ChangeNotifier {
   final Logger _logger = Logger();
 
   ConnectivityState _state = ConnectivityState.unknown;
-  late StreamSubscription<ConnectivityResult> _connectivitySubscription;
+  StreamSubscription<ConnectivityResult>? _connectivitySubscription;
 
   ConnectivityState get state => _state;
   bool get isOnline => _state == ConnectivityState.online;
 
   /// Initialize connectivity monitoring
+  /// CRITICAL: Wrapped with timeout to prevent ANR on emulator
   Future<void> initialize() async {
     try {
-      final result = await _connectivity.checkConnectivity();
+      // Timeout after 3 seconds to prevent blocking on slow emulators
+      final result = await _connectivity.checkConnectivity().timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {
+          _logger.w('Connectivity check timeout - assuming online');
+          return ConnectivityResult.wifi; // Assume online on timeout
+        },
+      );
       _updateState(result);
     } catch (e) {
       _logger.e('Error checking connectivity: $e');
+      // Assume online if check fails
+      _state = ConnectivityState.online;
+      notifyListeners();
     }
 
+    // Listen for changes (this is non-blocking)
     _connectivitySubscription =
-        _connectivity.onConnectivityChanged.listen((result) {
-      _updateState(result);
-    });
+        _connectivity.onConnectivityChanged.listen(
+      (result) {
+        _updateState(result);
+      },
+      onError: (error) {
+        _logger.e('Connectivity stream error: $error');
+      },
+    );
   }
 
   /// Update connectivity state
@@ -64,7 +81,7 @@ class ConnectivityService extends ChangeNotifier {
   /// Cancel connectivity subscription
   @override
   Future<void> dispose() async {
-    await _connectivitySubscription.cancel();
+    await _connectivitySubscription?.cancel();
     super.dispose();
   }
 }

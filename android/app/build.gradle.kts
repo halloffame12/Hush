@@ -21,10 +21,13 @@ android {
 
     defaultConfig {
         applicationId = "com.hush.app"
-        minSdk = flutter.minSdkVersion
+        minSdk = flutter.minSdkVersion  // Explicit for Android 5.0+ compatibility
         targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Optimize for emulator stability
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {

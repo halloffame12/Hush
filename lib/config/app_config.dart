@@ -9,8 +9,8 @@ class AppConfig {
   // Backend Configuration
   // For development, use local backend
   // For production, use deployed server URL
-  static const String backendUrl = 'http://localhost:3000';
-  // static const String backendUrl = 'https://hush-backend.example.com';
+  static const String backendUrl = 'http://10.0.2.2:3000'; // Android emulator localhost
+  // static const String backendUrl = 'https://your-backend.onrender.com'; // Production
 
   // Socket.IO Configuration
   static const String socketPath = '/socket.io';
