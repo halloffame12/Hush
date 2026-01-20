@@ -17,6 +17,22 @@ app.use(cors({
   methods: ['GET', 'POST']
 }));
 
+// Lightweight Content Security Policy to allow app scripts/styles and Socket.IO
+app.use((req, res, next) => {
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "connect-src 'self' https://hush-ftq7.onrender.com wss://hush-ftq7.onrender.com",
+    "script-src 'self' 'unsafe-inline' blob:",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self' data:",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+    "base-uri 'self'"
+  ].join('; '));
+  next();
+});
+
 app.use(express.json());
 
 // Initialize Socket.IO
